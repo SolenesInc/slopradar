@@ -40,7 +40,7 @@ such a release within a day.
 - `lint`: golangci-lint and the formatting diff.
 - `test`: the archive check, `go test -race`, `go vet`, and a `go install` with
   only Go on `PATH`, on `ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15-intel`,
-  and `macos-14`.
+  and `macos-15`.
 - `action-scripts`: the Node tests for the comment, summary, and boundary
   scripts.
 - `native-notices`: the third-party license inventory for the native archives

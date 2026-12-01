@@ -135,25 +135,18 @@ func (r *Repository) ReadBlobsLimited(ctx context.Context, infos []BlobInfo, max
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("start git cat-file: %w", err)
 	}
-	writeErr := make(chan error, 1)
+	var writeErr error
+	writeDone := make(chan struct{})
 	go func() {
-		writer := bufio.NewWriter(stdin)
-		for _, info := range infos {
-			if _, err := fmt.Fprintln(writer, info.OID); err != nil {
-				writeErr <- err
-				_ = stdin.Close()
-				return
-			}
-		}
-		err := errors.Join(writer.Flush(), stdin.Close())
-		writeErr <- err
+		defer close(writeDone)
+		writeErr = writeOIDs(stdin, infos)
 	}()
 	abort := func() {
 		cancel()
 		_ = stdin.Close()
 		_ = stdout.Close()
 		_ = cmd.Wait()
-		<-writeErr
+		<-writeDone
 	}
 
 	reader := bufio.NewReader(stdout)
@@ -198,14 +191,26 @@ func (r *Repository) ReadBlobsLimited(ctx context.Context, infos []BlobInfo, max
 		}
 		blobs = append(blobs, Blob{BlobInfo: BlobInfo{Path: info.Path, OID: info.OID, Size: size}, Content: content})
 	}
-	if err := <-writeErr; err != nil {
+	<-writeDone
+	if writeErr != nil {
 		_ = cmd.Wait()
-		return nil, fmt.Errorf("write git cat-file input: %w", err)
+		return nil, fmt.Errorf("write git cat-file input: %w", writeErr)
 	}
 	if err := cmd.Wait(); err != nil {
 		return nil, fmt.Errorf("git cat-file: %w: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	return blobs, nil
+}
+
+func writeOIDs(stdin io.WriteCloser, infos []BlobInfo) error {
+	writer := bufio.NewWriter(stdin)
+	for _, info := range infos {
+		if _, err := fmt.Fprintln(writer, info.OID); err != nil {
+			_ = stdin.Close()
+			return err
+		}
+	}
+	return errors.Join(writer.Flush(), stdin.Close())
 }
 
 func (r *Repository) ReadTree(ctx context.Context, rev string) ([]Blob, error) {
