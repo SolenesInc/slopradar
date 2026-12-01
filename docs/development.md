@@ -9,7 +9,8 @@ archive checks.
 
 The module ships Oxc 0.149.0 native archives for Linux and macOS on arm64 and
 amd64, so building and installing slopradar needs neither Rust, Cargo, nor Node.
-Rebuilding those archives needs the pinned Rust 1.96.0 toolchain.
+Rebuilding those archives needs the pinned Rust 1.96.0 toolchain and its
+`llvm-tools` component.
 [`internal/oxc/README.md`](../internal/oxc/README.md) has the measured platform
 compatibility and the rebuild procedure.
 
@@ -30,12 +31,16 @@ unused) plus gofmt formatting.
 
 ## CI
 
-Every push and pull request runs four jobs:
+Every push, every pull request and a daily schedule run four jobs. The action
+installs with the newest Go patch release of `go.mod`'s line at each consumer's
+run, so a Go release can break installs without a slopradar change: Go 1.27.4
+began refusing native archives that carry LLVM bitcode. The daily run surfaces
+such a release within a day.
 
 - `lint`: golangci-lint and the formatting diff.
 - `test`: the archive check, `go test -race`, `go vet`, and a `go install` with
   only Go on `PATH`, on `ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15-intel`,
-  and `macos-14`.
+  and `macos-15`.
 - `action-scripts`: the Node tests for the comment, summary, and boundary
   scripts.
 - `native-notices`: the third-party license inventory for the native archives
