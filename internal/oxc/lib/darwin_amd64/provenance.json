@@ -2,12 +2,12 @@
   "platform": "darwin_amd64",
   "rust_target": "x86_64-apple-darwin",
   "toolchain": "1.96.0",
-  "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
-  "source_sha256": "3dba3ec1fe054574273ac9f9f6dc7c6b0e4564e49e6356a9d391b43e97888c56",
-  "build_script_sha256": "c6ecaa0927c521c169a1c356e2c8c235160b80fb3fd90bfb45f279ec9c5e536d",
+  "compiler": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "source_sha256": "db94f40dc83553d50fb7ea1a9d825c891d0ed2a4af55f1062701429be3c41132",
+  "build_script_sha256": "0564be081419e8c504d6c21bd4fddc1a9e8066cf6a1bdba8f7cab0c6e9304a65",
   "cargo_lock_sha256": "9b738e58a28530f5fb6bd64e9240f8abc095f5aa91fe902afbcfca18717fa899",
   "archive": "libslopradar_oxc.a",
-  "archive_bytes": 42124008,
-  "archive_sha256": "0a1665a743c33207691822df506b521ddc14d798ccb581983b91a0b79c15267f",
+  "archive_bytes": 6084824,
+  "archive_sha256": "9f5eb73233939a59561e136f83be3c77882aa72a96985bb5bf77ebacdd13d592",
   "deployment_target": "MACOSX_DEPLOYMENT_TARGET=10.12"
 }

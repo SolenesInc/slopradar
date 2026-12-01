@@ -11,13 +11,14 @@ project plan:
 | `linux/arm64` | `aarch64-unknown-linux-gnu` | `lib/linux_arm64/provenance.json` |
 | `linux/amd64` | `x86_64-unknown-linux-gnu` | `lib/linux_amd64/provenance.json` |
 
-Compatibility receipt at commit `53fc35f`: archives with source SHA-256
-`cd2c41219a8416e8d8ae6eee3b8f131c91e82b9084b6e0a6d13a3a187a710ce3`
-linked, passed the Go suite, installed from source, and ran the object-owner
-fixture on both architectures in `golang:1.27-bookworm`, without Rust, Cargo or
-Node installed. Both consumers used Go `1.27.1`. `ldd --version` in that image
-reports Debian GLIBC `2.36-9+deb12u14`; the linked executable uses libc, libm and
-libgcc_s from the image.
+Compatibility receipt: archives with source SHA-256
+`db94f40dc83553d50fb7ea1a9d825c891d0ed2a4af55f1062701429be3c41132`
+linked, passed the Go suite, installed from source, and scanned
+`testdata/typescript/functions.ts` on both architectures in
+`golang:1.27-bookworm`, without Rust, Cargo or Node installed. Both consumers
+used Go `1.27.4`; arm64 ran under QEMU user emulation on an x86_64 host.
+`ldd --version` in that image reports Debian GLIBC `2.36-9+deb12u14`; the
+linked executable uses libc, libm and libgcc_s from the image.
 
 Installing slopradar needs Go, cgo and a C compiler. It does not need Rust,
 Cargo or Node. Rust `1.96.0`, pinned by `rust-toolchain.toml`, is only needed
@@ -29,7 +30,8 @@ generator output can be excluded explicitly through `.slopradar.json`.
 
 ## Rebuild
 
-Install the targets without changing the global Rust default:
+Install the targets and the LLVM tools without changing the global Rust
+default:
 
 ```sh
 rustup target add --toolchain 1.96.0 \
@@ -37,6 +39,7 @@ rustup target add --toolchain 1.96.0 \
   x86_64-apple-darwin \
   aarch64-unknown-linux-gnu \
   x86_64-unknown-linux-gnu
+rustup component add --toolchain 1.96.0 llvm-tools
 ```
 
 Build and verify every archive:
@@ -44,6 +47,7 @@ Build and verify every archive:
 ```sh
 python3 scripts/build-oxc.py
 python3 scripts/build-oxc.py --check
+go test ./internal/oxc
 ```
 
 The build reads the locked Cargo graph, remaps maintainer paths, and writes an
@@ -51,6 +55,17 @@ archive hash, Rust compiler identity, source hash and deployment target where
 applicable into each provenance file. The generated `archive_<os>_<arch>.go`
 file puts the archive hash into the Go package input, forcing Go to relink when
 only a native archive changes.
+
+Go 1.27.4 and later refuse a cgo archive whose objects carry LLVM bitcode
+sections (`isDisallowedLTOSection` in `cmd/go/internal/work/security.go`). The
+crate builds only a `staticlib`, so the release profile's thin LTO runs and
+every Rust object, the standard library's included, carries machine code alone.
+Adding an `rlib` crate type turns that LTO off and embeds bitcode in every
+object. Rust keeps its prebuilt `compiler_builtins` out of LTO and ships it with
+bitcode, so the build removes `.llvmbc` and `.llvmcmd` (ELF) or
+`__LLVM,__bitcode` and `__LLVM,__cmdline` (Mach-O) with the pinned toolchain's
+`llvm-objcopy`. `go test ./internal/oxc` runs Go's cgo checks against the
+archive of every platform.
 
 ## Ownership contract
 

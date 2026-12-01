@@ -3,6 +3,8 @@ name: test
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "23 5 * * *"
 
 permissions:
   contents: read

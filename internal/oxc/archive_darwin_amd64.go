@@ -4,4 +4,4 @@
 
 package oxc
 
-const nativeArchiveSHA256 = "0a1665a743c33207691822df506b521ddc14d798ccb581983b91a0b79c15267f"
+const nativeArchiveSHA256 = "9f5eb73233939a59561e136f83be3c77882aa72a96985bb5bf77ebacdd13d592"
